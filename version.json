@@ -1,11 +1,11 @@
 {
-  "version": "1.2.0",
-  "buildNumber": 2,
-  "releaseDate": "2026-11-28",
-  "title": "LaboPro LIS - Version 1.2.0",
+  "version": "1.2.1",
+  "buildNumber": 1,
+  "releaseDate": "2026-12-01",
+  "title": "LaboPro LIS - Version 1.2.1",
   "changelog": [
     "changements majeurs",
-    "ajouter beacoup de fonction "
+    "ajouter beacoup de fonctions "
     ],
   "downloadUrl": "https://github.com/packfear/laboratoire/releases/download/labo/laboratoire.exe",
   "isMandatory": false,
