@@ -165,13 +165,16 @@
         <p class="subtitle">Consultation sécurisée de vos analyses médicales</p>
       </div>
 
-      <!-- FORMULAIRE MANUEL (N° DOSSIER + PIN) -->
+      <!-- FORMULAIRE MANUEL (N° DOSSIER + PIN) OU PIN SEUL APRÈS SCAN QR -->
+      <div id="qrPinHint" class="alert alert-info hidden" style="margin-top: 0; margin-bottom: 14px;">
+        Dossier identifié via QR Code. Saisissez uniquement votre <strong>Code PIN à 6 chiffres</strong> (indiqué sur votre reçu) pour consulter vos résultats.
+      </div>
       <form id="loginForm">
-        <div class="form-group">
+        <div class="form-group" id="labIdGroup">
           <label for="labIdInput">Code Labo (optionnel, affiché sur votre reçu)</label>
           <input type="text" id="labIdInput" placeholder="Ex: LAB-7F3A9C" />
         </div>
-        <div class="form-group">
+        <div class="form-group" id="orderNumberGroup">
           <label for="orderNumber">Numéro de dossier</label>
           <input type="text" id="orderNumber" placeholder="Ex: ORD-20261124-001" required />
         </div>
@@ -308,6 +311,3 @@
           showMessage("Impossible de joindre le serveur du laboratoire. Réessayez plus tard.", "err");
           return;
         }
-
-        const data = await res.json();
-        if (!data || data.length === 0) {
