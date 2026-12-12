@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Résultats d'Analyses en Ligne - LaboPro LIS</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
     :root {
       --primary: #0d6efd;
@@ -28,7 +29,29 @@
     }
     .container {
       width: 100%;
-      max-width: 520px;
+      max-width: 780px;
+    }
+    .pdf-viewer {
+      margin-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .pdf-section-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-top: 8px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--border);
+    }
+    .pdf-canvas {
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
     }
     .card {
       background: var(--card);
@@ -180,6 +203,8 @@
           <button id="downloadMainPdf" type="button">📄 Télécharger le Compte-Rendu (PDF)</button>
           <button id="downloadExternalPdf" type="button" class="secondary hidden">📎 Télécharger le Rapport Externe (PDF)</button>
         </div>
+
+        <div id="pdfViewerContainer" class="pdf-viewer"></div>
       </div>
     </div>
   </div>
@@ -210,15 +235,47 @@
       statusMessage.classList.remove("hidden");
     }
 
-    function base64ToBlobUrl(base64) {
+    function base64ToUint8Array(base64) {
       const byteChars = atob(base64);
-      const byteNumbers = new Array(byteChars.length);
+      const byteNumbers = new Uint8Array(byteChars.length);
       for (let i = 0; i < byteChars.length; i++) {
         byteNumbers[i] = byteChars.charCodeAt(i);
       }
-      const byteArray = new Uint8Array(byteNumbers);
-      const blob = new Blob([byteArray], { type: "application/pdf" });
+      return byteNumbers;
+    }
+
+    function base64ToBlobUrl(base64) {
+      const blob = new Blob([base64ToUint8Array(base64)], { type: "application/pdf" });
       return URL.createObjectURL(blob);
+    }
+
+    async function renderPdfInline(base64, title, container) {
+      if (!window.pdfjsLib || !base64) return;
+      try {
+        pdfjsLib.GlobalWorkerOptions.workerSrc =
+          "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+        const heading = document.createElement("div");
+        heading.className = "pdf-section-title";
+        heading.textContent = title;
+        container.appendChild(heading);
+
+        const pdf = await pdfjsLib.getDocument({ data: base64ToUint8Array(base64) }).promise;
+        for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+          const page = await pdf.getPage(pageNum);
+          const viewport = page.getViewport({ scale: 1.6 });
+          const canvas = document.createElement("canvas");
+          canvas.className = "pdf-canvas";
+          canvas.width = viewport.width;
+          canvas.height = viewport.height;
+          await page.render({
+            canvasContext: canvas.getContext("2d"),
+            viewport
+          }).promise;
+          container.appendChild(canvas);
+        }
+      } catch (e) {
+        console.warn("Rendu PDF inline indisponible :", e);
+      }
     }
 
     async function fetchResult({ token = null, orderNumber = null, pinCode = null, labId = null }) {
@@ -254,60 +311,3 @@
 
         const data = await res.json();
         if (!data || data.length === 0) {
-          if (token) {
-            showMessage("Vos analyses sont en cours de traitement par le laboratoire (ou en attente de règlement final au secrétariat). Merci de réessayer ultérieurement.", "info");
-          } else {
-            showMessage("Aucun résultat publié trouvé pour ce numéro de dossier et code PIN (vérifiez vos informations ou patientez jusqu'à la validation finale).", "warn");
-          }
-          return;
-        }
-
-        const record = data[0];
-        document.getElementById("labTitle").textContent = record.lab_name || "Portail Résultats";
-        document.getElementById("resPatient").textContent = record.patient_name;
-        document.getElementById("resOrder").textContent = record.order_number;
-        document.getElementById("resDate").textContent = new Date(record.validated_at).toLocaleString("fr-FR");
-        document.getElementById("resLab").textContent = record.lab_name + (record.lab_phone ? ` (${record.lab_phone})` : "");
-
-        const partialBanner = document.getElementById("partialBanner");
-        if (record.has_pending_external) {
-          partialBanner.classList.remove("hidden");
-        } else {
-          partialBanner.classList.add("hidden");
-        }
-
-        const mainBtn = document.getElementById("downloadMainPdf");
-        mainBtn.onclick = () => {
-          const url = base64ToBlobUrl(record.pdf_base64);
-          const a = document.createElement("a");
-          a.href = url;
-          a.download = `Resultats_${record.order_number}.pdf`;
-          a.click();
-        };
-
-        const extBtn = document.getElementById("downloadExternalPdf");
-        if (record.external_pdf_base64) {
-          extBtn.classList.remove("hidden");
-          extBtn.onclick = () => {
-            const url = base64ToBlobUrl(record.external_pdf_base64);
-            const a = document.createElement("a");
-            a.href = url;
-            a.download = `Resultats_Externes_${record.order_number}.pdf`;
-            a.click();
-          };
-        } else {
-          extBtn.classList.add("hidden");
-        }
-
-        resultBox.classList.remove("hidden");
-      } catch (err) {
-        loadingBox.classList.add("hidden");
-        showMessage("Erreur de connexion réseau : " + err.message, "err");
-      }
-    }
-
-    loginForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const labId = document.getElementById("labIdInput").value.trim();
-      const orderNum = document.getElementById("orderNumber").value.trim();
-      const pin = document.getElementById("pinCode").value.trim();
