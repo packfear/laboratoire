@@ -312,3 +312,92 @@
           return;
         }
 
+        const data = await res.json();
+        if (!data || data.length === 0) {
+          if (token) {
+            showMessage("Code PIN incorrect, ou vos analyses sont encore en cours de traitement / en attente de règlement final au secrétariat.", "warn");
+          } else {
+            showMessage("Aucun résultat publié trouvé pour ce numéro de dossier et code PIN (vérifiez vos informations ou patientez jusqu'à la validation finale).", "warn");
+          }
+          return;
+        }
+
+        loginForm.classList.add("hidden");
+        document.getElementById("qrPinHint").classList.add("hidden");
+        const record = data[0];
+        document.getElementById("labTitle").textContent = record.lab_name || "Portail Résultats";
+        document.getElementById("resPatient").textContent = record.patient_name;
+        document.getElementById("resOrder").textContent = record.order_number;
+        document.getElementById("resDate").textContent = new Date(record.validated_at).toLocaleString("fr-FR");
+        document.getElementById("resLab").textContent = record.lab_name + (record.lab_phone ? ` (${record.lab_phone})` : "");
+
+        const partialBanner = document.getElementById("partialBanner");
+        if (record.has_pending_external) {
+          partialBanner.classList.remove("hidden");
+        } else {
+          partialBanner.classList.add("hidden");
+        }
+
+        const mainBtn = document.getElementById("downloadMainPdf");
+        mainBtn.onclick = () => {
+          const url = base64ToBlobUrl(record.pdf_base64);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `Resultats_${record.order_number}.pdf`;
+          a.click();
+        };
+
+        const extBtn = document.getElementById("downloadExternalPdf");
+        if (record.external_pdf_base64) {
+          extBtn.classList.remove("hidden");
+          extBtn.onclick = () => {
+            const url = base64ToBlobUrl(record.external_pdf_base64);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `Resultats_Externes_${record.order_number}.pdf`;
+            a.click();
+          };
+        } else {
+          extBtn.classList.add("hidden");
+        }
+
+        resultBox.classList.remove("hidden");
+
+        const viewerContainer = document.getElementById("pdfViewerContainer");
+        viewerContainer.innerHTML = "";
+        await renderPdfInline(record.pdf_base64, "📄 Compte-Rendu d'Analyses", viewerContainer);
+        if (record.external_pdf_base64) {
+          await renderPdfInline(record.external_pdf_base64, "📎 Rapport Externe (Sous-traitance)", viewerContainer);
+        }
+      } catch (err) {
+        loadingBox.classList.add("hidden");
+        showMessage("Erreur de connexion réseau : " + err.message, "err");
+      }
+    }
+
+    loginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const labId = document.getElementById("labIdInput").value.trim();
+      const orderNum = document.getElementById("orderNumber").value.trim();
+      const pin = document.getElementById("pinCode").value.trim();
+      if (qrToken) {
+        fetchResult({ token: qrToken, labId: qrLabId || null, pinCode: pin });
+      } else {
+        fetchResult({ orderNumber: orderNum, pinCode: pin, labId: labId || null });
+      }
+    });
+
+    if (qrToken) {
+      const labGrp = document.getElementById("labIdGroup");
+      const ordGrp = document.getElementById("orderNumberGroup");
+      labGrp.classList.add("hidden");
+      ordGrp.classList.add("hidden");
+      labGrp.style.display = "none";
+      ordGrp.style.display = "none";
+      document.getElementById("orderNumber").required = false;
+      document.getElementById("qrPinHint").classList.remove("hidden");
+      document.getElementById("pinCode").focus();
+    }
+  </script>
+</body>
+</html>
