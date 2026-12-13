@@ -338,14 +338,20 @@
           partialBanner.classList.add("hidden");
         }
 
+        const hasMainPdf = Boolean(record.pdf_base64 && record.pdf_base64.trim().length > 0);
         const mainBtn = document.getElementById("downloadMainPdf");
-        mainBtn.onclick = () => {
-          const url = base64ToBlobUrl(record.pdf_base64);
-          const a = document.createElement("a");
-          a.href = url;
-          a.download = `Resultats_${record.order_number}.pdf`;
-          a.click();
-        };
+        if (hasMainPdf) {
+          mainBtn.classList.remove("hidden");
+          mainBtn.onclick = () => {
+            const url = base64ToBlobUrl(record.pdf_base64);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `Resultats_${record.order_number}.pdf`;
+            a.click();
+          };
+        } else {
+          mainBtn.classList.add("hidden");
+        }
 
         const extBtn = document.getElementById("downloadExternalPdf");
         if (record.external_pdf_base64) {
@@ -365,7 +371,9 @@
 
         const viewerContainer = document.getElementById("pdfViewerContainer");
         viewerContainer.innerHTML = "";
-        await renderPdfInline(record.pdf_base64, "📄 Compte-Rendu d'Analyses", viewerContainer);
+        if (hasMainPdf) {
+          await renderPdfInline(record.pdf_base64, "📄 Compte-Rendu d'Analyses", viewerContainer);
+        }
         if (record.external_pdf_base64) {
           await renderPdfInline(record.external_pdf_base64, "📎 Rapport Externe (Sous-traitance)", viewerContainer);
         }
@@ -393,11 +401,3 @@
       labGrp.classList.add("hidden");
       ordGrp.classList.add("hidden");
       labGrp.style.display = "none";
-      ordGrp.style.display = "none";
-      document.getElementById("orderNumber").required = false;
-      document.getElementById("qrPinHint").classList.remove("hidden");
-      document.getElementById("pinCode").focus();
-    }
-  </script>
-</body>
-</html>
