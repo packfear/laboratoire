@@ -401,3 +401,22 @@
       const pinInput = document.getElementById("pinCode");
       labGrp.classList.add("hidden");
       ordGrp.classList.add("hidden");
+      labGrp.style.display = "none";
+      ordGrp.style.display = "none";
+      document.getElementById("orderNumber").required = false;
+      document.getElementById("qrPinHint").classList.remove("hidden");
+      pinInput.focus();
+
+      let autoSubmittedPin = "";
+      pinInput.addEventListener("input", () => {
+        const cleanPin = pinInput.value.replace(/\D/g, "");
+        if (cleanPin !== pinInput.value) pinInput.value = cleanPin;
+        if (cleanPin.length === 6 && cleanPin !== autoSubmittedPin) {
+          autoSubmittedPin = cleanPin;
+          fetchResult({ token: qrToken, labId: qrLabId || null, pinCode: cleanPin });
+        }
+      });
+    }
+  </script>
+</body>
+</html>
