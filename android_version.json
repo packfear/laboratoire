@@ -8,7 +8,7 @@
     "Mémorisation des identifiants et déverrouillage par empreinte digitale",
     "Mise à jour automatique via GitHub"
   ],
-  "downloadUrl": "https://github.com/packfear/laboratoire/releases/download/android-v1.3.0/app-release.apk",
+  "downloadUrl": "https://github.com/packfear/laboratoire/releases/download/androidlabo/app-release.apk",
   "isMandatory": false,
   "minSupportedVersion": "1.0.0",
   "fileSizeMb": 23.9
