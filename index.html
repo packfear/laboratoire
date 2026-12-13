@@ -221,8 +221,8 @@
     const SUPABASE_ANON_KEY = "sb_publishable_qy-Z5H7_9xGksPEE5jSS0w_BW5J2SQh";
 
     const params = new URLSearchParams(window.location.search);
-    const qrToken = params.get("t");
-    const qrLabId = params.get("l");
+    const qrToken = (params.get("t") || params.get("token") || "").trim();
+    const qrLabId = (params.get("l") || params.get("lab") || "").trim();
     if (qrLabId) {
       document.getElementById("labIdInput").value = qrLabId;
     }
@@ -398,6 +398,6 @@
     if (qrToken) {
       const labGrp = document.getElementById("labIdGroup");
       const ordGrp = document.getElementById("orderNumberGroup");
+      const pinInput = document.getElementById("pinCode");
       labGrp.classList.add("hidden");
       ordGrp.classList.add("hidden");
-      labGrp.style.display = "none";
