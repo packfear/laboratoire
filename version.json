@@ -1,17 +1,13 @@
 {
-  "version": "1.3.2",
+  "version": "1.3.3",
   "buildNumber": 1,
-  "releaseDate": "2026-12-20",
+  "releaseDate": "2026-12-22",
   "title": "LaboPro LIS ",
   "changelog": [
-   "Corriger définitivement le bug qui réinitialise le prix du bilan groupé FNS et toutes les analyses.",
-"Envoi patient vers Mindray BC-30s",
-"Aperçu PDF avant impression du bordereau d'envoi ",
-"Réception par email automatique des analyses sous-traitées lors du rattachement d'un PDF externe",
-"Affichage du nom du patient dans la fenêtre Mindray"
+   "modifier les analyses déjà envoyées dans un bordereau de sous-traitance existant"
     ],
   "downloadUrl": "https://github.com/packfear/laboratoire/releases/download/labo/laboratoire.exe",
   "isMandatory": false,
   "minSupportedVersion": "1.0.0",
-  "fileSizeMb": 16.1
+  "fileSizeMb": 16.16
 }
