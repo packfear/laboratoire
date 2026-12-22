@@ -4,7 +4,9 @@
   "releaseDate": "2026-12-22",
   "title": "LaboPro LIS ",
   "changelog": [
-   "modifier les analyses déjà envoyées dans un bordereau de sous-traitance existant"
+   "modifier les analyses déjà envoyées dans un bordereau de sous-traitance existant",
+"Navigation directe depuis l'historique des dossiers du Répertoire de patients",
+"Filtres et recherche dans la page Validation Biologique"
     ],
   "downloadUrl": "https://github.com/packfear/laboratoire/releases/download/labo/laboratoire.exe",
   "isMandatory": false,
